@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "repograph": {
+      "command": "D:\\DevTools\\repo-graph-mcp\\.venv\\Scripts\\python.exe",
+      "args": ["D:\\DevTools\\repo-graph-mcp\\src\\mcp_server.py"]
+    }
+  }
+}
