@@ -1,89 +1,100 @@
 # RepoGraph MCP
 
-A local-first Model Context Protocol (MCP) server that maps Python codebase architecture and persists engineering decisions. It combines an AST-based dependency graph with a lightweight SQLite memory store so AI coding assistants (like GitHub Copilot in VS Code) can understand repository structure, analyze change impact, and recall architectural context across sessions.
-
----
+A local-first Model Context Protocol (MCP) server that maps Python codebase architecture and persists engineering decisions. It combines an AST-based dependency graph with a lightweight SQLite memory store so AI coding assistants can understand repository structure, analyze change impact, and recall architectural context across sessions.
 
 ## Features
 
-- **AST Dependency Mapping:** Parses Python files using the built-in `ast` module and builds a directed graph (`networkx`) of files, functions, classes, and import/call relationships.
-- **Change Impact Analysis:** Traces upstream and downstream dependencies before you refactor a file or symbol.
-- **Persistent Developer Memory:** Stores architectural notes, trade-offs, and design rationale in a local `.repograph.db` SQLite database (`MemoryStore`) that stays with your repository.
-- **Local-First & Zero Cloud Overhead:** Runs entirely locally over `stdio` with no external API keys or vector database setup required.
+- **AST dependency mapping:** Parses Python files using the built-in `ast` module and builds a directed `networkx` graph of files, functions, classes, and import/call relationships.
+- **Change impact analysis:** Traces dependencies before refactoring a file or symbol.
+- **Persistent developer memory:** Stores architectural notes, trade-offs, and design rationale in a local `.repograph.db` SQLite database.
+- **Local-first:** Runs locally over stdio with no external API keys or vector database.
 
----
+## Exposed MCP tools
 
-## Exposed MCP Tools
+| Tool | Arguments | Description |
+| :--- | :--- | :--- |
+| `get_repo_architecture` | `repo_path="."` | Summarizes files, functions, classes, and import edges. |
+| `analyze_change_impact` | `target`, `repo_path="."` | Finds files or symbols that depend on a target. |
+| `remember_decision` | `symbol`, `note`, `repo_path="."` | Saves an architectural note associated with a file or symbol. |
+| `recall_decisions` | `symbol=None`, `limit=20`, `repo_path="."` | Retrieves notes for a symbol or recent notes across the repository. |
 
-| Tool | Description |
-| :--- | :--- |
-| `get_repo_architecture` | Scans the repository and returns a high-level summary of modules, key symbols, and dependency relationships. |
-| `analyze_change_impact` | Identifies which files and symbols depend on a target file or symbol to highlight potential breaking changes. |
-| `remember_decision` | Saves an architectural decision, constraint, or note into `.repograph.db` via `MemoryStore`. |
-| `recall_decisions` | Queries stored engineering decisions from `.repograph.db` to restore context in future sessions. |
-
----
-
-## Project Structure
+## Project structure
 
 ```text
 repo-graph-mcp/
-├── server.py          # MCP server entry point & tool definitions (stdio)
-├── graph_builder.py   # AST parser & NetworkX dependency graph builder
-├── memory_store.py    # SQLite persistence layer (.repograph.db)
-├── requirements.txt   # Project dependencies (mcp, networkx)
-└── README.md
+├── .gitignore
+├── .vscode/
+│   └── mcp.json
+├── LICENSE
+├── README.md
+├── requirements.txt
+└── src/
+    ├── graph_builder.py
+    ├── mcp_server.py
+    └── memory_store.py
 ```
-
----
 
 ## Installation
 
-1. **Clone the repository:**
+1. Clone the repository and enter its directory:
+
    ```bash
-   git clone [https://github.com/M-ahmad-inam/repo-graph-mcp.git](https://github.com/M-ahmad-inam/repo-graph-mcp.git)
+   git clone https://github.com/M-ahmad-inam/repo-graph-mcp.git
    cd repo-graph-mcp
    ```
 
-2. **Create a virtual environment and install dependencies:**
+2. Create and activate a virtual environment:
+
    ```bash
    python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-   pip install -r requirements.txt
    ```
 
----
+   On macOS/Linux:
 
-## VS Code MCP Configuration
+   ```bash
+   source .venv/bin/activate
+   ```
 
-Add the server to your VS Code MCP configuration (`.vscode/mcp.json` or User `settings.json`):
+   On Windows PowerShell:
+
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
+   ```
+
+3. Install the dependencies:
+
+   ```bash
+   python -m pip install -r requirements.txt
+   ```
+
+## VS Code MCP configuration
+
+The checked-in configuration is `.vscode/mcp.json`. Update its `command` and `args` paths for your checkout and platform. The server is the Python script `src/mcp_server.py`; its only process argument is that script path, and it communicates over stdio.
+
+Example for macOS/Linux:
 
 ```json
 {
   "servers": {
-    "repo-graph": {
+    "repograph": {
       "command": "/absolute/path/to/repo-graph-mcp/.venv/bin/python",
-      "args": ["/absolute/path/to/repo-graph-mcp/server.py"]
+      "args": ["/absolute/path/to/repo-graph-mcp/src/mcp_server.py"]
     }
   }
 }
 ```
 
-> **Windows users:** Point `"command"` to `C:\\path\\to\\repo-graph-mcp\\.venv\\Scripts\\python.exe`.
+On Windows, use the virtual environment interpreter at `C:\\path\\to\\repo-graph-mcp\\.venv\\Scripts\\python.exe` and the script at `C:\\path\\to\\repo-graph-mcp\\src\\mcp_server.py`.
 
----
+## Usage examples
 
-## Usage Examples
+Once connected in VS Code Chat (Agent mode), ask your assistant to:
 
-Once connected in VS Code Chat (Agent mode), prompt your assistant naturally:
-
-- *"Map out the architecture of this repository."* → Triggers `get_repo_architecture`
-- *"What breaks if I modify `MemoryStore` in `memory_store.py`?"* → Triggers `analyze_change_impact`
-- *"Remember that we chose SQLite over ChromaDB to keep the memory engine zero-dependency and portable."* → Triggers `remember_decision`
-- *"What architectural decisions have we recorded so far?"* → Triggers `recall_decisions`
-
----
+- Map the architecture of the repository using `get_repo_architecture`.
+- Analyze the impact of changing `MemoryStore` in `src/memory_store.py` using `analyze_change_impact`.
+- Save an architectural decision with `remember_decision`.
+- Recall recorded decisions with `recall_decisions`.
 
 ## License
 
-MIT
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
