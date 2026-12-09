@@ -28,11 +28,25 @@ repo-graph-mcp/
 ├── LICENSE
 ├── README.md
 ├── requirements.txt
-└── src/
-    ├── graph_builder.py
-    ├── mcp_server.py
-    └── memory_store.py
+├── src/
+│   ├── graph_builder.py
+│   ├── mcp_server.py
+│   └── memory_store.py
+└── tests/
+    ├── test_graph_builder.py
+    ├── test_memory_store.py
+    └── test_mcp_server.py
 ```
+
+## Tests
+
+Run the standard-library test suite from the repository root:
+
+```bash
+python -m unittest discover
+```
+
+The tests cover graph construction and impact analysis, MemoryStore persistence and temporary-directory cleanup, and invocation of the registered MCP memory tools.
 
 ## Installation
 
